@@ -22,6 +22,7 @@ type TopUp struct {
 	CreateTime      int64   `json:"create_time"`
 	CompleteTime    int64   `json:"complete_time"`
 	Status          string  `json:"status"`
+	RawNotify       string  `json:"raw_notify,omitempty" gorm:"type:text;default:''"`
 }
 
 const (
@@ -30,6 +31,7 @@ const (
 	PaymentMethodWaffo        = "waffo"
 	PaymentMethodWaffoPancake = "waffo_pancake"
 	PaymentMethodBalance      = "balance"
+	PaymentMethodMnt          = "mnt"
 )
 
 const (
@@ -39,6 +41,7 @@ const (
 	PaymentProviderWaffo        = "waffo"
 	PaymentProviderWaffoPancake = "waffo_pancake"
 	PaymentProviderBalance      = "balance"
+	PaymentProviderMnt          = "mnt"
 )
 
 var (
@@ -583,6 +586,167 @@ func RechargeWaffoPancake(tradeNo string) (err error) {
 
 	if quotaToAdd > 0 {
 		RecordLog(topUp.UserId, LogTypeTopup, fmt.Sprintf("Waffo Pancake充值成功，充值额度: %v，支付金额: %.2f", logger.FormatQuota(quotaToAdd), topUp.Money))
+	}
+
+	return nil
+}
+
+// MntTopUpFilter holds optional filter parameters for MNT order queries.
+type MntTopUpFilter struct {
+	Keyword string
+	UserId  int
+	Status  string
+}
+
+// GetMntTopUps returns paginated MNT top-up orders matching the given filter (admin use).
+func GetMntTopUps(filter MntTopUpFilter, pageInfo *common.PageInfo) ([]*TopUp, int64, error) {
+	tx := DB.Begin()
+	if tx.Error != nil {
+		return nil, 0, tx.Error
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	query := tx.Model(&TopUp{}).Where("payment_provider = ?", PaymentProviderMnt)
+	if filter.Status != "" {
+		query = query.Where("status = ?", filter.Status)
+	}
+	if filter.UserId > 0 {
+		query = query.Where("user_id = ?", filter.UserId)
+	}
+	if filter.Keyword != "" {
+		pattern, perr := sanitizeLikePattern(filter.Keyword)
+		if perr != nil {
+			tx.Rollback()
+			return nil, 0, perr
+		}
+		query = query.Where("trade_no LIKE ? ESCAPE '!'", pattern)
+	}
+
+	var total int64
+	if err := query.Limit(searchTopUpCountHardLimit).Count(&total).Error; err != nil {
+		tx.Rollback()
+		common.SysError("failed to count mnt topups: " + err.Error())
+		return nil, 0, errors.New("查询MNT充值记录失败")
+	}
+
+	var topups []*TopUp
+	if err := query.Order("id desc").Limit(pageInfo.GetPageSize()).Offset(pageInfo.GetStartIdx()).Find(&topups).Error; err != nil {
+		tx.Rollback()
+		common.SysError("failed to query mnt topups: " + err.Error())
+		return nil, 0, errors.New("查询MNT充值记录失败")
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return nil, 0, err
+	}
+	return topups, total, nil
+}
+
+// MarkMntOrderFailed marks a pending MNT order as failed without touching user quota.
+func MarkMntOrderFailed(tradeNo string, callerIp string) error {
+	if tradeNo == "" {
+		return errors.New("未提供订单号")
+	}
+
+	refCol := "`trade_no`"
+	if common.UsingPostgreSQL {
+		refCol = `"trade_no"`
+	}
+
+	var userId int
+	err := DB.Transaction(func(tx *gorm.DB) error {
+		topUp := &TopUp{}
+		if err := tx.Set("gorm:query_option", "FOR UPDATE").Where(refCol+" = ?", tradeNo).First(topUp).Error; err != nil {
+			return errors.New("充值订单不存在")
+		}
+		if topUp.PaymentProvider != PaymentProviderMnt {
+			return ErrPaymentMethodMismatch
+		}
+		if topUp.Status == common.TopUpStatusFailed {
+			return nil
+		}
+		if topUp.Status != common.TopUpStatusPending {
+			return errors.New("只有待支付的订单才能标记为失败")
+		}
+		topUp.Status = common.TopUpStatusFailed
+		topUp.CompleteTime = common.GetTimestamp()
+		userId = topUp.UserId
+		return tx.Save(topUp).Error
+	})
+	if err != nil {
+		return err
+	}
+	RecordTopupLog(userId, fmt.Sprintf("管理员标记MNT订单失败，订单号: %s", tradeNo), callerIp, PaymentMethodMnt, "admin")
+	return nil
+}
+
+// RechargeMnt settles an MNT payment order: marks it paid, credits user quota, and stores
+// the raw gateway callback body for audit. The entire operation runs in a single transaction
+// with a row-level lock to guarantee idempotency — duplicate callbacks are silently accepted.
+func RechargeMnt(tradeNo string, rawNotify string, callerIp string) (err error) {
+	if tradeNo == "" {
+		return errors.New("未提供支付单号")
+	}
+
+	var quotaToAdd int
+	topUp := &TopUp{}
+
+	refCol := "`trade_no`"
+	if common.UsingPostgreSQL {
+		refCol = `"trade_no"`
+	}
+
+	err = DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Set("gorm:query_option", "FOR UPDATE").Where(refCol+" = ?", tradeNo).First(topUp).Error; err != nil {
+			return errors.New("充值订单不存在")
+		}
+
+		if topUp.PaymentProvider != PaymentProviderMnt {
+			return ErrPaymentMethodMismatch
+		}
+
+		// Idempotent: already paid — accept and do nothing.
+		if topUp.Status == common.TopUpStatusSuccess {
+			common.SysLog(fmt.Sprintf("MNT duplicate callback ignored trade_no=%s", tradeNo))
+			return nil
+		}
+
+		if topUp.Status != common.TopUpStatusPending {
+			return errors.New("充值订单状态错误")
+		}
+
+		dMoney := decimal.NewFromFloat(topUp.Money)
+		dQuotaPerUnit := decimal.NewFromFloat(common.QuotaPerUnit)
+		quotaToAdd = int(dMoney.Mul(dQuotaPerUnit).IntPart())
+		if quotaToAdd <= 0 {
+			return errors.New("无效的充值额度")
+		}
+
+		topUp.CompleteTime = common.GetTimestamp()
+		topUp.Status = common.TopUpStatusSuccess
+		topUp.RawNotify = rawNotify
+		if err := tx.Save(topUp).Error; err != nil {
+			return err
+		}
+
+		if err := tx.Model(&User{}).Where("id = ?", topUp.UserId).Update("quota", gorm.Expr("quota + ?", quotaToAdd)).Error; err != nil {
+			return err
+		}
+
+		return nil
+	})
+
+	if err != nil {
+		common.SysError("mnt topup failed: " + err.Error())
+		return errors.New("充值失败，请稍后重试")
+	}
+
+	if quotaToAdd > 0 {
+		RecordTopupLog(topUp.UserId, fmt.Sprintf("MNT充值成功，充值额度: %v，支付金额: %.2f MNT (%.4f USD)", logger.FormatQuota(quotaToAdd), float64(topUp.Amount), topUp.Money), callerIp, PaymentMethodMnt, PaymentProviderMnt)
 	}
 
 	return nil

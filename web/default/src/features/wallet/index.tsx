@@ -21,10 +21,14 @@ import { useTranslation } from 'react-i18next'
 import { getSelf } from '@/lib/api'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { useIsAdmin } from '@/hooks/use-admin'
 import { SectionPageLayout } from '@/components/layout'
+import { Button } from '@/components/ui/button'
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
+import { MntPaymentSection } from './components/mnt-payment-section'
 import { BillingHistoryDialog } from './components/dialogs/billing-history-dialog'
 import { CreemConfirmDialog } from './components/dialogs/creem-confirm-dialog'
+import { MntOrdersDialog } from './components/dialogs/mnt-orders-dialog'
 import { PaymentConfirmDialog } from './components/dialogs/payment-confirm-dialog'
 import { TransferDialog } from './components/dialogs/transfer-dialog'
 import { RechargeFormCard } from './components/recharge-form-card'
@@ -58,6 +62,7 @@ interface WalletProps {
 
 export function Wallet(props: WalletProps) {
   const { t } = useTranslation()
+  const isAdmin = useIsAdmin()
   const [user, setUser] = useState<UserWalletData | null>(null)
   const [userLoading, setUserLoading] = useState(true)
   const [topupAmount, setTopupAmount] = useState(0)
@@ -68,6 +73,7 @@ export function Wallet(props: WalletProps) {
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
   const [transferDialogOpen, setTransferDialogOpen] = useState(false)
   const [billingDialogOpen, setBillingDialogOpen] = useState(false)
+  const [mntOrdersDialogOpen, setMntOrdersDialogOpen] = useState(false)
   const [redemptionCode, setRedemptionCode] = useState('')
   const [creemDialogOpen, setCreemDialogOpen] = useState(false)
   const [selectedCreemProduct, setSelectedCreemProduct] =
@@ -265,6 +271,18 @@ export function Wallet(props: WalletProps) {
           <div className='mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-5'>
             <WalletStatsCard user={user} loading={userLoading} />
 
+            {isAdmin && topupInfo?.enable_mnt_topup && (
+              <div className='flex justify-end'>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  onClick={() => setMntOrdersDialogOpen(true)}
+                >
+                  {t('MNT Orders')}
+                </Button>
+              </div>
+            )}
+
             <div
               className={
                 showSubscriptionPanel
@@ -305,6 +323,11 @@ export function Wallet(props: WalletProps) {
                   }
                 />
               </div>
+
+              <MntPaymentSection
+                topupInfo={topupInfo}
+                onSuccess={fetchUser}
+              />
 
               <SubscriptionPlansCard
                 topupInfo={topupInfo}
@@ -352,6 +375,13 @@ export function Wallet(props: WalletProps) {
         open={billingDialogOpen}
         onOpenChange={setBillingDialogOpen}
       />
+
+      {isAdmin && (
+        <MntOrdersDialog
+          open={mntOrdersDialogOpen}
+          onOpenChange={setMntOrdersDialogOpen}
+        />
+      )}
 
       <CreemConfirmDialog
         open={creemDialogOpen}

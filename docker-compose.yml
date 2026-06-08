@@ -40,6 +40,15 @@ services:
 #      - GOOGLE_ANALYTICS_ID=G-XXXXXXXXXX  # Google Analytics 的测量 ID (Google Analytics Measurement ID)
 #      - UMAMI_WEBSITE_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx  # Umami 网站 ID (Umami Website ID)
 #      - UMAMI_SCRIPT_URL=https://analytics.umami.is/script.js  # Umami 脚本 URL，默认为官方地址 (Umami Script URL, defaults to official URL)
+      # --- MNT Payment Gateway (uncomment + fill to enable) ---
+      # - MNT_PAY_ENABLED=false               # Set to true to activate
+      # - MNT_PAY_APP_ID=                     # App ID from gateway provider
+      # - MNT_PAY_MERCHANT_ID=                # Merchant ID from gateway provider
+      # - MNT_PAY_SECRET_KEY=                 # ⚠️ REQUIRED in production (HMAC signing key)
+      # - MNT_PAY_GATEWAY_URL=                # Payment gateway base URL
+      # - MNT_PAY_NOTIFY_URL=https://your-domain/api/mnt/webhook
+      # - MNT_PAY_RETURN_URL=https://your-domain/wallet
+      # - MNT_USD_RATE=3400                   # 1 USD = 3400 MNT (adjust to current rate)
 
     depends_on:
       - redis

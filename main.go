@@ -23,6 +23,7 @@ import (
 	"github.com/QuantumNous/new-api/relay"
 	"github.com/QuantumNous/new-api/router"
 	"github.com/QuantumNous/new-api/service"
+	"github.com/QuantumNous/new-api/setting"
 	_ "github.com/QuantumNous/new-api/setting/performance_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 
@@ -285,6 +286,9 @@ func InitResources() error {
 	}
 
 	model.CheckSetup()
+
+	// Initialize MNT payment configuration from environment variables.
+	setting.InitMntFromEnv()
 
 	// Initialize options, should after model.InitDB()
 	model.InitOptionMap()

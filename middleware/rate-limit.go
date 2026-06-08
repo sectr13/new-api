@@ -195,6 +195,18 @@ func userRedisRateLimiter(c *gin.Context, maxRequestNum int, duration int64, key
 	}
 }
 
+var (
+	mntWebhookRateLimitEnabled = common.GetEnvOrDefaultBool("MNT_WEBHOOK_RATE_LIMIT_ENABLE", true)
+	mntWebhookRateLimitNum     = common.GetEnvOrDefault("MNT_WEBHOOK_RATE_LIMIT_PER_MINUTE", 60)
+)
+
+func MntWebhookRateLimit() func(c *gin.Context) {
+	if !mntWebhookRateLimitEnabled {
+		return defNext
+	}
+	return rateLimitFactory(mntWebhookRateLimitNum, 60, "MNTW")
+}
+
 // SearchRateLimit returns a per-user rate limiter for search endpoints.
 // Configurable via SEARCH_RATE_LIMIT_ENABLE / SEARCH_RATE_LIMIT / SEARCH_RATE_LIMIT_DURATION.
 func SearchRateLimit() func(c *gin.Context) {

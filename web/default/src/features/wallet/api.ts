@@ -233,3 +233,106 @@ export async function completeOrder(
   const res = await api.post('/api/user/topup/complete', request)
   return res.data
 }
+
+// ============================================================================
+// MNT Payment API Functions
+// ============================================================================
+
+export interface MntPayRequest {
+  amount_mnt: number
+}
+
+export interface MntPayResponse {
+  success: boolean
+  message?: string
+  data?: {
+    order_no: string
+    amount_mnt: number
+    amount_usd: number
+    pay_url: string
+    qr_code: string
+  }
+}
+
+export interface MntOrderStatusResponse {
+  success: boolean
+  message?: string
+  data?: {
+    order_no: string
+    status: string
+    amount_mnt: number
+    amount_usd: number
+  }
+}
+
+export async function requestMntPay(
+  request: MntPayRequest
+): Promise<MntPayResponse> {
+  const res = await api.post('/api/user/mnt/pay', request, {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+export async function getMntOrderStatus(
+  orderNo: string
+): Promise<MntOrderStatusResponse> {
+  const res = await api.get('/api/user/mnt/status', {
+    params: { order_no: orderNo },
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+export interface MntOrderFilter {
+  keyword?: string
+  user_id?: number
+  status?: string
+}
+
+export interface MntOrderRecord {
+  id: number
+  user_id: number
+  amount: number
+  money: number
+  trade_no: string
+  payment_method: string
+  payment_provider: string
+  create_time: number
+  complete_time: number
+  status: string
+  raw_notify?: string
+}
+
+export interface MntOrdersResponse {
+  success: boolean
+  data?: MntOrderRecord[]
+  total?: number
+}
+
+export async function getAdminMntOrders(
+  page: number,
+  pageSize: number,
+  filter?: MntOrderFilter
+): Promise<MntOrdersResponse> {
+  const params = new URLSearchParams({
+    p: page.toString(),
+    page_size: pageSize.toString(),
+  })
+  if (filter?.keyword) params.append('keyword', filter.keyword)
+  if (filter?.status) params.append('status', filter.status)
+  if (filter?.user_id) params.append('user_id', filter.user_id.toString())
+  const res = await api.get(`/api/user/topup/mnt?${params.toString()}`, {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+export async function markMntOrderFailed(tradeNo: string): Promise<ApiResponse> {
+  const res = await api.post(
+    '/api/user/topup/mnt/fail',
+    { trade_no: tradeNo },
+    { skipBusinessError: true } as Record<string, unknown>
+  )
+  return res.data
+}

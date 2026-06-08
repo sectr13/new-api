@@ -31,6 +31,14 @@ services:
       - REDIS_CONN_STRING=redis://redis
       - TZ=Asia/Shanghai
       - BATCH_UPDATE_ENABLED=true
+      - GIN_MODE=debug                       # Required for MNT mock mode (no secret key)
+      # --- MNT Payment Gateway (dev/test) ---
+      # - MNT_PAY_ENABLED=true               # Uncomment to test MNT UI
+      # - MNT_PAY_GATEWAY_URL=http://localhost:3000  # Fake URL for mock mode
+      # - MNT_PAY_NOTIFY_URL=http://localhost:3000/api/mnt/webhook
+      # - MNT_PAY_RETURN_URL=http://localhost:3000/wallet
+      # - MNT_USD_RATE=3400
+      # Note: MNT_PAY_SECRET_KEY intentionally omitted — GIN_MODE=debug allows keyless mock
     depends_on:
       redis:
         condition: service_started

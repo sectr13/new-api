@@ -156,6 +156,12 @@ export interface TopupInfo {
   payment_compliance_confirmed?: boolean
   /** Current compliance terms version */
   payment_compliance_terms_version?: string
+  /** Whether MNT topup is enabled */
+  enable_mnt_topup?: boolean
+  /** Fixed MNT preset amounts */
+  mnt_presets?: number[]
+  /** MNT to USD exchange rate */
+  mnt_usd_rate?: number
 }
 
 /**

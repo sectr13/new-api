@@ -277,3 +277,138 @@ custom_oauth.name_empty: "Provider name cannot be empty"
 custom_oauth.has_bindings: "Cannot delete provider with existing user bindings"
 custom_oauth.binding_not_found: "OAuth binding not found"
 custom_oauth.provider_id_field_invalid: "Could not extract user ID from provider response"
+
+# Channel messages
+channel.not_exists: "Суваг байхгүй"
+channel.id_format_error: "Сувгийн ID-ийн формат буруу"
+channel.no_available_key: "Ашиглах боломжтой сувгийн түлхүүр алга"
+channel.get_list_failed: "Сувгийн жагсаалт авч чадсангүй, дараа дахин оролдоно уу"
+channel.get_tags_failed: "Шошго авч чадсангүй, дараа дахин оролдоно уу"
+channel.get_key_failed: "Сувгийн түлхүүр авч чадсангүй"
+channel.get_ollama_failed: "Ollama загваруудыг авч чадсангүй"
+channel.query_failed: "Суваг хайж чадсангүй"
+channel.no_valid_upstream: "Хүчинтэй upstream суваг алга"
+channel.upstream_saturated: "Одоогийн бүлгийн upstream ачаалал дүүрсэн байна, дараа дахин оролдоно уу"
+channel.get_available_failed: "{{.Group}} бүлгийн {{.Model}} загварт ашиглах боломжтой суваг авч чадсангүй"
+
+# Model messages
+model.name_empty: "Загварын нэр хоосон байж болохгүй"
+model.name_exists: "Загварын нэр аль хэдийн байна"
+model.id_missing: "Загварын ID дутуу байна"
+model.get_list_failed: "Загварын жагсаалт авч чадсангүй, дараа дахин оролдоно уу"
+model.get_failed: "Upstream загваруудыг авч чадсангүй"
+model.reset_success: "Загварын харьцааг амжилттай сэргээв"
+
+# Vendor messages
+vendor.name_empty: "Нийлүүлэгчийн нэр хоосон байж болохгүй"
+vendor.name_exists: "Нийлүүлэгчийн нэр аль хэдийн байна"
+vendor.id_missing: "Нийлүүлэгчийн ID дутуу байна"
+
+# Group messages
+group.name_type_empty: "Бүлгийн нэр болон төрөл хоосон байж болохгүй"
+group.name_exists: "Бүлгийн нэр аль хэдийн байна"
+group.id_missing: "Бүлгийн ID дутуу байна"
+
+# Checkin messages
+checkin.disabled: "Өдөр бүр бүртгүүлэх функц идэвхжээгүй байна"
+checkin.already_today: "Өнөөдөр аль хэдийн бүртгүүлсэн байна"
+checkin.failed: "Бүртгэл амжилтгүй, дараа дахин оролдоно уу"
+checkin.quota_failed: "Бүртгэл амжилтгүй: квот шинэчлэх алдаа"
+
+# Passkey messages
+passkey.create_failed: "Passkey эрхийн мэдээлэл үүсгэж чадсангүй"
+passkey.login_abnormal: "Passkey нэвтрэлтийн төлөв хэвийн бус байна"
+passkey.update_failed: "Passkey эрхийн мэдээллийг шинэчилж чадсангүй"
+passkey.invalid_user_id: "Хүчингүй хэрэглэгчийн ID"
+passkey.verify_failed: "Passkey баталгаажуулалт амжилтгүй, дахин оролдох эсвэл админтай холбогдоно уу"
+
+# 2FA messages
+twofa.not_enabled: "Хэрэглэгч 2FA идэвхжүүлээгүй байна"
+twofa.user_id_empty: "Хэрэглэгчийн ID хоосон байж болохгүй"
+twofa.already_exists: "Хэрэглэгчид аль хэдийн 2FA тохируулагдсан байна"
+twofa.record_id_empty: "2FA бүртгэлийн ID хоосон байж болохгүй"
+twofa.code_invalid: "Баталгаажуулах код эсвэл нөөц код буруу байна"
+
+# Rate limit messages
+rate_limit.reached: "Та хүсэлтийн хязгаарт хүрлээ: {{.Minutes}} минутын дотор хамгийн ихдээ {{.Max}} хүсэлт"
+rate_limit.total_reached: "Та нийт хүсэлтийн хязгаарт хүрлээ: {{.Minutes}} минутын дотор хамгийн ихдээ {{.Max}} хүсэлт, үүнд амжилтгүй оролдлогууд багтана"
+
+# Setting messages
+setting.invalid_type: "Хүчингүй анхааруулгын төрөл"
+setting.webhook_empty: "Webhook URL хоосон байж болохгүй"
+setting.webhook_invalid: "Хүчингүй Webhook URL"
+setting.email_invalid: "Хүчингүй имэйл хаяг"
+setting.bark_url_empty: "Bark push URL хоосон байж болохгүй"
+setting.bark_url_invalid: "Хүчингүй Bark push URL"
+setting.gotify_url_empty: "Gotify серверийн URL хоосон байж болохгүй"
+setting.gotify_token_empty: "Gotify токен хоосон байж болохгүй"
+setting.gotify_url_invalid: "Хүчингүй Gotify серверийн URL"
+setting.url_must_http: "URL нь http:// эсвэл https://-ээр эхлэх ёстой"
+setting.saved: "Тохиргоо амжилттай хадгалагдлаа"
+
+# Deployment messages (io.net)
+deployment.not_enabled: "io.net загварын байршуулалт идэвхжээгүй эсвэл API түлхүүр байхгүй байна"
+deployment.id_required: "Deployment ID шаардлагатай"
+deployment.container_id_required: "Container ID шаардлагатай"
+deployment.name_empty: "Deployment нэр хоосон байж болохгүй"
+deployment.name_taken: "Deployment нэр ашиглагдаж байна, өөр нэр сонгоно уу"
+deployment.hardware_id_required: "hardware_id параметр шаардлагатай"
+deployment.hardware_invalid_id: "Хүчингүй hardware_id параметр"
+deployment.api_key_required: "api_key шаардлагатай"
+deployment.invalid_payload: "Хүчингүй хүсэлтийн өгөгдөл"
+deployment.not_found: "Контейнерын дэлгэрэнгүй мэдээлэл олдсонгүй"
+
+# Performance messages
+performance.disk_cache_cleared: "Идэвхгүй диск кэш цэвэрлэгдлээ"
+performance.stats_reset: "Статистик мэдээлэл сэргээгдлээ"
+performance.gc_executed: "GC амжилттай ажиллалаа"
+
+# Ability messages
+ability.db_corrupted: "Өгөгдлийн сангийн бүрэн бүтэн байдал алдагдсан байна"
+ability.repair_running: "Засварын ажил аль хэдийн ажиллаж байна, дараа дахин оролдоно уу"
+
+# OAuth messages
+oauth.invalid_code: "Хүчингүй зөвшөөрлийн код"
+oauth.get_user_error: "Хэрэглэгчийн мэдээлэл авч чадсангүй"
+oauth.account_used: "Энэ бүртгэл өөр хэрэглэгчтэй холбогдсон байна"
+oauth.unknown_provider: "Тодорхойгүй OAuth үйлчилгээ үзүүлэгч"
+oauth.state_invalid: "State параметр хоосон эсвэл таарахгүй байна"
+oauth.not_enabled: "{{.Provider}}-ээр нэвтрэх болон бүртгүүлэхийг админ идэвхжүүлээгүй байна"
+oauth.user_deleted: "Хэрэглэгч устгагдсан байна"
+oauth.user_banned: "Хэрэглэгч хориглогдсон байна"
+oauth.bind_success: "Холболт амжилттай"
+oauth.already_bound: "Энэ {{.Provider}} бүртгэл аль хэдийн холбогдсон байна"
+oauth.connect_failed: "{{.Provider}} серверт холбогдож чадсангүй, дараа дахин оролдоно уу"
+oauth.token_failed: "{{.Provider}}-ээс токен авч чадсангүй, тохиргоогоо шалгана уу"
+oauth.user_info_empty: "{{.Provider}} хоосон хэрэглэгчийн мэдээлэл буцаалаа, тохиргоогоо шалгана уу"
+oauth.trust_level_low: "Linux DO итгэлийн түвшин админы тогтоосон хамгийн бага шаардлагыг хангахгүй байна"
+
+# Model layer error messages
+redeem.failed: "Идэвхжүүлэлт амжилтгүй, дараа дахин оролдоно уу"
+user.create_default_token_error: "Анхдагч токен үүсгэж чадсангүй"
+common.uuid_duplicate: "Дахин оролдоно уу, систем давхардсан UUID үүсгэлээ!"
+common.invalid_input: "Хүчингүй оролт"
+
+# Distributor messages
+distributor.invalid_request: "Хүчингүй хүсэлт: {{.Error}}"
+distributor.invalid_channel_id: "Хүчингүй сувгийн ID"
+distributor.channel_disabled: "Энэ суваг идэвхгүй болсон байна"
+distributor.affinity_channel_disabled: "Сувгийн affinity-аар сонгогдсон суваг идэвхгүй болсон тул дүрмийн дагуу дахин оролдлого зогсоогдлоо. Админтай холбогдоно уу"
+distributor.token_no_model_access: "Энэ токен ямар ч загварт хандах эрхгүй"
+distributor.token_model_forbidden: "Энэ токен {{.Model}} загварт хандах эрхгүй"
+distributor.model_name_required: "Загварын нэр заагаагүй, загварын нэр хоосон байж болохгүй"
+distributor.invalid_playground_request: "Хүчингүй playground хүсэлт: {{.Error}}"
+distributor.group_access_denied: "Энэ бүлэгт хандах эрхгүй"
+distributor.get_channel_failed: "{{.Group}} бүлгийн {{.Model}} загварт ашиглах боломжтой суваг авч чадсангүй (distributor): {{.Error}}"
+distributor.no_available_channel: "{{.Group}} бүлгийн {{.Model}} загварт ашиглах боломжтой суваг алга (distributor)"
+distributor.invalid_midjourney_request: "Хүчингүй Midjourney хүсэлт: {{.Error}}"
+distributor.invalid_request_parse_model: "Хүчингүй хүсэлт, загварыг задлан уншиж чадсангүй"
+
+# Custom OAuth provider messages
+custom_oauth.not_found: "Тусгай OAuth үйлчилгээ үзүүлэгч олдсонгүй"
+custom_oauth.slug_empty: "Slug хоосон байж болохгүй"
+custom_oauth.slug_exists: "Slug аль хэдийн байна"
+custom_oauth.name_empty: "Үйлчилгээ үзүүлэгчийн нэр хоосон байж болохгүй"
+custom_oauth.has_bindings: "Хэрэглэгчийн холболттой үйлчилгээ үзүүлэгчийг устгах боломжгүй"
+custom_oauth.binding_not_found: "OAuth холболт олдсонгүй"
+custom_oauth.provider_id_field_invalid: "Үйлчилгээ үзүүлэгчийн хариунаас хэрэглэгчийн ID-г гаргаж авч чадсангүй"
