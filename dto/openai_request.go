@@ -3,6 +3,8 @@ package dto
 import (
 	"encoding/json"
 	"fmt"
+	"mime"
+	"path/filepath"
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
@@ -396,7 +398,33 @@ func (m *MediaContent) ToFileSource() types.FileSource {
 		if file == nil || file.FileData == "" {
 			return nil
 		}
-		return types.NewFileSourceFromData(file.FileData, "")
+		var mimeType string
+		if file.FileName != "" {
+			idx := strings.LastIndex(file.FileName, ".")
+			if idx != -1 {
+				ext := strings.ToLower(file.FileName[idx:])
+				switch ext {
+				case ".pdf":
+					mimeType = "application/pdf"
+				case ".txt":
+					mimeType = "text/plain"
+				case ".png":
+					mimeType = "image/png"
+				case ".jpg", ".jpeg":
+					mimeType = "image/jpeg"
+				case ".gif":
+					mimeType = "image/gif"
+				case ".webp":
+					mimeType = "image/webp"
+				case ".bin":
+					mimeType = "application/octet-stream"
+				}
+			}
+			if mimeType == "" {
+				mimeType = mime.TypeByExtension(filepath.Ext(file.FileName))
+			}
+		}
+		return types.NewFileSourceFromData(file.FileData, mimeType)
 	case ContentTypeVideoUrl:
 		video := m.GetVideoUrl()
 		if video == nil || video.Url == "" {

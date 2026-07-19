@@ -46,8 +46,10 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 		return
 	}
 
-	// 无条件新建 StreamStatus
-	info.StreamStatus = relaycommon.NewStreamStatus()
+	// 仅当 StreamStatus 为 nil 时新建，保留可能预先初始化的状态
+	if info.StreamStatus == nil {
+		info.StreamStatus = relaycommon.NewStreamStatus()
+	}
 
 	// 确保响应体总是被关闭
 	defer func() {
@@ -56,7 +58,11 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 		}
 	}()
 
-	streamingTimeout := time.Duration(constant.StreamingTimeout) * time.Second
+	timeoutSeconds := constant.StreamingTimeout
+	if timeoutSeconds <= 0 {
+		timeoutSeconds = 300
+	}
+	streamingTimeout := time.Duration(timeoutSeconds) * time.Second
 
 	var (
 		stopChan   = make(chan bool, 3) // 增加缓冲区避免阻塞

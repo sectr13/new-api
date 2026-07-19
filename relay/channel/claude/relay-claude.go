@@ -1,6 +1,7 @@
 package claude
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -396,13 +397,28 @@ func RequestOpenAI2ClaudeMessage(c *gin.Context, textRequest dto.GeneralOpenAIRe
 						}
 						if strings.HasPrefix(mimeType, "application/pdf") {
 							claudeMediaMessage.Type = "document"
-						} else {
+							claudeMediaMessage.Source.MediaType = mimeType
+							claudeMediaMessage.Source.Data = base64Data
+							claudeMediaMessages = append(claudeMediaMessages, claudeMediaMessage)
+						} else if strings.HasPrefix(mimeType, "text/") {
+							decodedBytes, err := base64.StdEncoding.DecodeString(base64Data)
+							if err != nil {
+								return nil, fmt.Errorf("failed to decode text file base64 data: %w", err)
+							}
+							text := string(decodedBytes)
+							claudeMediaMessage.Type = "text"
+							claudeMediaMessage.Text = &text
+							claudeMediaMessage.Source = nil
+							claudeMediaMessages = append(claudeMediaMessages, claudeMediaMessage)
+						} else if strings.HasPrefix(mimeType, "image/") {
 							claudeMediaMessage.Type = "image"
+							claudeMediaMessage.Source.MediaType = mimeType
+							claudeMediaMessage.Source.Data = base64Data
+							claudeMediaMessages = append(claudeMediaMessages, claudeMediaMessage)
+						} else {
+							// Ignore unsupported file content
+							continue
 						}
-
-						claudeMediaMessage.Source.MediaType = mimeType
-						claudeMediaMessage.Source.Data = base64Data
-						claudeMediaMessages = append(claudeMediaMessages, claudeMediaMessage)
 						continue
 					}
 				}
